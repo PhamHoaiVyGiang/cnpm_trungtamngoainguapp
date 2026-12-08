@@ -1,0 +1,42 @@
+{%extends 'layout/base.html'%}
+
+{%block content%}
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trung tâm ngoại ngữ</title>
+
+</head>
+<body>
+
+<section class="hero">
+    <h1>HỌC NGOẠI NGỮ CÙNG CHÚNG TÔI</h1>
+    <p>Đăng ký khóa học để bắt đầu hành trình của bạn.</p>
+    <a href="#" class="btn btn-register">Đăng ký ngay</a>
+</section>
+<section class="courses-box">
+    <div class="container-fluid px-5">
+        <h2>Khóa học nổi bật</h2>
+
+        <div class="row g-5">
+            {% for c in courses %}
+            <div class="col-md-4">
+                <div class="card course-card h-100">
+                    <img src="{{ url_for('static', filename=c.image) }}" class="card-img-top" alt="{{ c.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ c.name }}</h5>
+                        <p class="price">{{ c.price }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+</body>
+</html>
+{%endblock%}
