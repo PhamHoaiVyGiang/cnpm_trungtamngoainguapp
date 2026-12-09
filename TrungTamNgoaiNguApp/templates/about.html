@@ -1,0 +1,124 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Giới thiệu - Trung tâm ngoại ngữ{% endblock %}
+
+{% block content %}
+<!-- Banner đầu trang -->
+<div class="bg-primary-subtle py-4 text-center border-bottom">
+    <div class="container">
+        <h2 class="fw-bold text-uppercase mb-1" style="color: #1e4b8f;">GIỚI THIỆU VỀ TRUNG TÂM</h2>
+        <p class="text-muted mb-0">Đồng hành cùng bạn trên hành trình chinh phục ngoại ngữ</p>
+    </div>
+</div>
+
+<!-- Phần thân trang -->
+<div class="bg-light py-5">
+    <div class="container" style="max-width: 960px;">
+
+        <!-- Card Về chúng tôi -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-5">
+                    <img src="{{ url_for('static', filename='image/about.jpg') }}"
+                         onerror="this.src='{{ url_for('static', filename='image/beginer.jpg') }}'"
+                         class="img-fluid rounded-3 w-100 object-fit-cover" style="height: 200px;" alt="Về chúng tôi">
+                </div>
+                <div class="col-md-7">
+                    <h4 class="fw-bold mb-3" style="color: #1e4b8f;">Về chúng tôi</h4>
+                    <p class="text-secondary fs-6 lh-base mb-0">
+                        Trung tâm cung cấp các khóa học ngoại ngữ từ cơ bản đến nâng cao,
+                        lớp học nhỏ, giáo viên tận tâm, lộ trình rõ ràng cho từng học viên.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Thẻ số liệu nổi bật -->
+        <div class="row g-3 mb-5 text-center">
+            <div class="col-6 col-md-3">
+                <div class="rounded-3 py-3 px-2 text-white shadow-sm h-100" style="background-color: #1e4b8f;">
+                    <div class="fs-3 fw-bold">10+</div>
+                    <div class="small opacity-75">Năm kinh nghiệm</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="rounded-3 py-3 px-2 text-white shadow-sm h-100" style="background-color: #1e4b8f;">
+                    <div class="fs-3 fw-bold">{{ stats.student_count if stats.student_count > 0 else '5000+' }}</div>
+                    <div class="small opacity-75">Học viên</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="rounded-3 py-3 px-2 text-white shadow-sm h-100" style="background-color: #1e4b8f;">
+                    <div class="fs-3 fw-bold">{{ stats.teacher_count }}+</div>
+                    <div class="small opacity-75">Giáo viên</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="rounded-3 py-3 px-2 text-white shadow-sm h-100" style="background-color: #1e4b8f;">
+                    <div class="fs-3 fw-bold">95%</div>
+                    <div class="small opacity-75">Tỷ lệ đạt</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vì sao chọn chúng tôi -->
+        <h5 class="fw-bold text-dark mb-3">Vì sao chọn chúng tôi</h5>
+        <div class="row g-4 mb-5 text-center">
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 shadow-sm">
+                    <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 72px; height: 72px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#475569" viewBox="0 0 16 16">
+                            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        </svg>
+                    </div>
+                    <h6 class="fw-bold mb-2" style="color: #1e4b8f;">Giáo viên giỏi</h6>
+                    <p class="text-muted small mb-0">Chứng chỉ quốc tế, nhiều năm giảng dạy</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 shadow-sm">
+                    <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 72px; height: 72px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#475569" viewBox="0 0 16 16">
+                            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        </svg>
+                    </div>
+                    <h6 class="fw-bold mb-2" style="color: #1e4b8f;">Lớp học nhỏ</h6>
+                    <p class="text-muted small mb-0">Tối đa {{ stats.max_students }} học viên mỗi lớp</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 shadow-sm">
+                    <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 72px; height: 72px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#475569" viewBox="0 0 16 16">
+                            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        </svg>
+                    </div>
+                    <h6 class="fw-bold mb-2" style="color: #1e4b8f;">Lộ trình rõ ràng</h6>
+                    <p class="text-muted small mb-0">
+                        {% if stats.levels %}
+                            {{ stats.levels | map(attribute='name') | join(', ') }}
+                        {% else %}
+                            Beginner, Intermediate, Advanced
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung kêu gọi đăng ký cuối trang -->
+        <div class="bg-primary-subtle rounded-4 p-4 text-center">
+            <h4 class="fw-bold text-dark mb-3">Sẵn sàng bắt đầu học?</h4>
+            <a href="{{ url_for('register') }}" class="btn text-white fw-bold rounded-pill px-5 py-2"
+               style="background-color: #1e4b8f;">
+                Đăng ký khóa học
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

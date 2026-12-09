@@ -1,0 +1,345 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Trang học viên - Trung tâm ngoại ngữ{% endblock %}
+
+{% block content %}
+<div class="bg-primary-subtle pb-5" style="min-height: 80vh;">
+    <!-- Thanh 3 Tab chuẩn Bootstrap 5 -->
+    <ul class="nav nav-tabs nav-fill bg-white bg-opacity-50 border-0 mb-4" id="studentTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'courses' %}active bg-white{% endif %}"
+                    id="courses-tab" data-bs-toggle="tab" data-bs-target="#courses-pane" type="button" role="tab">
+                Khóa học
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'my-courses' %}active bg-white{% endif %}"
+                    id="my-courses-tab" data-bs-toggle="tab" data-bs-target="#my-courses-pane" type="button" role="tab">
+                Khóa của tôi
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'grades' %}active bg-white{% endif %}"
+                    id="grades-tab" data-bs-toggle="tab" data-bs-target="#grades-pane" type="button" role="tab">
+                Điểm
+            </button>
+        </li>
+    </ul>
+
+    <div class="container" style="max-width: 1050px;">
+        <!-- Thông báo Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="tab-content" id="studentTabContent">
+
+            <!-- ==================== TAB 1: KHÓA HỌC ==================== -->
+            <div class="tab-pane fade {% if active_tab == 'courses' %}show active{% endif %}" id="courses-pane" role="tabpanel">
+                <h3 class="fw-bold text-primary-emphasis mb-3">Đăng ký khóa học</h3>
+
+                <!-- Thanh tìm kiếm & Dropdown Cấp độ -->
+                <form method="GET" action="{{ url_for('student_home') }}" class="row g-2 mb-3">
+                    <input type="hidden" name="tab" value="courses">
+                    <div class="col-md-9">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control bg-white border-secondary-subtle"
+                                   placeholder="Tìm khóa học..." value="{{ keyword }}">
+                            <button class="btn btn-primary px-4 fw-semibold" type="submit">Tìm</button>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="level_id" class="form-select bg-white border-secondary-subtle" onchange="this.form.submit()">
+                            <option value="">Cấp độ (Tất cả)</option>
+                            {% for lv in levels %}
+                                <option value="{{ lv.id }}" {% if selected_level == lv.id|string %}selected{% endif %}>
+                                    {{ lv.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Các nút Pill lọc nhanh theo cấp độ (Bootstrap 5 Buttons) -->
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="{{ url_for('student_home', tab='courses', q=keyword) }}"
+                       class="btn rounded-pill px-4 fw-semibold {% if not selected_level %}btn-primary{% else %}btn-light border text-secondary{% endif %}">
+                        Tất cả
+                    </a>
+                    {% for lv in levels %}
+                        <a href="{{ url_for('student_home', tab='courses', q=keyword, level_id=lv.id) }}"
+                           class="btn rounded-pill px-4 fw-semibold {% if selected_level == lv.id|string %}btn-primary{% else %}btn-light border text-secondary{% endif %}">
+                            {{ lv.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Danh sách Card khóa học (Bootstrap 5 Card) -->
+                <div class="row g-4">
+                    {% for c in classes %}
+                        {% set current_count = c.enrollments|length %}
+                        {% set is_full = current_count >= max_students %}
+                        {% set is_enrolled = c.id in enrolled_class_ids %}
+
+                        <div class="col-md-4">
+                            <div class="card h-100 rounded-4 border-0 shadow-sm overflow-hidden">
+                                <div class="position-relative">
+                                    <img src="{{ url_for('static', filename=c.image or 'image/beginer.jpg') }}"
+                                         class="card-img-top object-fit-cover" style="height: 155px;" alt="{{ c.name }}">
+                                    <span class="badge rounded-pill position-absolute top-0 start-0 m-3 px-3 py-2 {% if is_full %}bg-danger{% else %}bg-primary{% endif %}">
+                                        {{ c.level.name }}
+                                    </span>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title fw-bold text-dark mb-1">{{ c.name }}</h5>
+                                    <div class="text-dark fw-semibold mb-1">{{ "{:,.0f}".format(c.level.tuition).replace(",", ".") }}đ</div>
+                                    <div class="text-muted small mb-3">{{ current_count }}/{{ max_students }} chỗ</div>
+
+                                    <div class="mt-auto">
+                                        {% if is_enrolled %}
+                                            <button type="button" class="btn btn-success w-100 rounded-pill fw-semibold" disabled>
+                                                Đã đăng ký
+                                            </button>
+                                        {% elif is_full %}
+                                            <button type="button" class="btn btn-secondary w-100 rounded-pill fw-semibold" disabled>
+                                                Hết chỗ
+                                            </button>
+                                        {% else %}
+                                            <button type="button"
+                                                    class="btn btn-primary w-100 rounded-pill fw-semibold btn-open-enroll"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#enrollModal"
+                                                    data-class-id="{{ c.id }}"
+                                                    data-class-name="{{ c.name }} ({{ c.level.name }})"
+                                                    data-class-tuition="{{ '{:,.0f}'.format(c.level.tuition).replace(',', '.') }}đ">
+                                                Đăng ký
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-12 text-center py-5 text-muted">
+                            Không tìm thấy khóa học nào phù hợp.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: KHÓA CỦA TÔI ==================== -->
+            <div class="tab-pane fade {% if active_tab == 'my-courses' %}show active{% endif %}" id="my-courses-pane" role="tabpanel">
+                <h3 class="fw-bold text-primary-emphasis mb-0">Khóa học của tôi</h3>
+                <p class="text-muted mb-4">Các khóa bạn đã đăng ký</p>
+
+                <!-- 3 Ô thống kê -->
+                <div class="row g-3 mb-4 text-center">
+                    <div class="col-md-4">
+                        <div class="card border-0 rounded-3 p-3 shadow-sm">
+                            <div class="fs-3 fw-bold text-primary">{{ total_enrolled }}</div>
+                            <div class="text-muted small">Khóa đã đăng ký</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 rounded-3 p-3 shadow-sm">
+                            <div class="fs-3 fw-bold text-success">{{ paid_count }}</div>
+                            <div class="text-muted small">Đã thanh toán</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 rounded-3 p-3 shadow-sm">
+                            <div class="fs-3 fw-bold text-danger">{{ unpaid_count }}</div>
+                            <div class="text-muted small">Chưa thanh toán</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách khóa đã đăng ký -->
+                {% if my_enrollments %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for enr in my_enrollments %}
+                            {% set is_paid = enr.invoice and enr.invoice.status.name == 'PAID' %}
+                            <div class="card border-0 rounded-3 p-3 shadow-sm">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="{{ url_for('static', filename=enr.classroom.image or 'image/beginer.jpg') }}"
+                                             alt="{{ enr.classroom.name }}"
+                                             class="rounded-3 object-fit-cover" style="width: 95px; height: 95px;">
+                                        <div>
+                                            <h5 class="fw-bold text-dark mb-1">{{ enr.classroom.name }}</h5>
+                                            <div class="text-muted small">Cấp độ: {{ enr.classroom.level.name }}</div>
+                                            <div class="text-muted small">Ngày đăng ký: {{ enr.registered_at.strftime('%d/%m/%Y') }}</div>
+                                            <div class="text-muted small">
+                                                Học phí: {{ "{:,.0f}".format(enr.invoice.amount if enr.invoice else enr.classroom.level.tuition).replace(",", ".") }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="align-self-start">
+                                        {% if is_paid %}
+                                            <span class="badge rounded-pill px-3 py-2 bg-success-subtle text-success-emphasis">
+                                                Đã nộp
+                                            </span>
+                                        {% else %}
+                                            <span class="badge rounded-pill px-3 py-2 bg-danger-subtle text-danger-emphasis">
+                                                Chưa nộp
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="text-center text-muted small mt-4">Học phí chưa nộp vui lòng thanh toán tại trung tâm</p>
+                {% else %}
+                    <div class="card border-0 rounded-3 p-5 text-center shadow-sm">
+                        <p class="text-muted mb-3">Bạn chưa đăng ký khóa học nào.</p>
+                        <div>
+                            <button type="button" class="btn btn-primary rounded-pill px-4"
+                                    onclick="document.getElementById('courses-tab').click()">
+                                Khám phá khóa học ngay
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- ==================== TAB 3: ĐIỂM ==================== -->
+            <div class="tab-pane fade {% if active_tab == 'grades' %}show active{% endif %}" id="grades-pane" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold text-primary-emphasis mb-0">Điểm của tôi</h3>
+                        <p class="text-muted mb-0">Kết quả học tập theo từng khóa</p>
+                    </div>
+
+                    <form method="GET" action="{{ url_for('student_home') }}">
+                        <input type="hidden" name="tab" value="grades">
+                        <select name="term_id" class="form-select bg-white border-secondary-subtle fw-semibold"
+                                style="min-width: 160px;" onchange="this.form.submit()">
+                            {% for t in terms %}
+                                <option value="{{ t.id }}" {% if selected_term_id == t.id %}selected{% endif %}>
+                                    {{ t.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                {% if grade_list %}
+                    <div class="d-flex flex-column gap-4">
+                        {% for g in grade_list %}
+                            <div class="card border-0 rounded-3 p-4 shadow-sm">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="fw-bold text-dark mb-1">{{ g.class_name }}</h5>
+                                        <div class="text-muted small">Giáo viên: {{ g.teacher_name }}</div>
+                                    </div>
+                                    <div>
+                                        {% if g.passed is none %}
+                                            <span class="badge rounded-pill px-3 py-2 bg-secondary-subtle text-secondary-emphasis">Chưa có kết quả</span>
+                                        {% elif g.passed %}
+                                            <span class="badge rounded-pill px-3 py-2 bg-success-subtle text-success-emphasis">Đạt</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill px-3 py-2 bg-danger-subtle text-danger-emphasis">Không đạt</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 text-center">
+                                    {% for col in g.columns %}
+                                        <div class="col">
+                                            <div class="rounded-3 py-3 px-2 h-100 bg-primary-subtle bg-opacity-50">
+                                                <div class="text-muted small mb-1">{{ col.name }}</div>
+                                                <div class="fs-4 fw-bold text-dark">
+                                                    {{ col.value if col.value is not none else '--' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+
+                                    <div class="col">
+                                        <div class="rounded-3 py-3 px-2 h-100 text-white {% if g.passed is false %}bg-danger{% else %}bg-primary{% endif %}">
+                                            <div class="small mb-1 opacity-75">Trung bình</div>
+                                            <div class="fs-4 fw-bold">
+                                                {{ g.avg if g.avg is not none else '--' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="text-center text-muted small mt-4">Điểm trung bình và kết quả do hệ thống tự tính</p>
+                {% else %}
+                    <div class="card border-0 rounded-3 p-5 text-center shadow-sm text-muted">
+                        Chưa có dữ liệu khóa học hoặc điểm trong kỳ này.
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ==================== POPUP XÁC NHẬN ĐĂNG KÝ KHÓA HỌC ==================== -->
+<div class="modal fade" id="enrollModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">Xác nhận đăng ký khóa học</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('student_enroll') }}">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="class_id" id="modalClassId">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small mb-1">Họ tên học viên</label>
+                        <input type="text" class="form-control bg-light" value="{{ current_user.name }}" readonly>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-muted small mb-1">Số điện thoại</label>
+                            <input type="text" class="form-control bg-light" value="{{ current_user.phone or '' }}" readonly>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-muted small mb-1">Email</label>
+                            <input type="text" class="form-control bg-light" value="{{ current_user.email or '' }}" readonly>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Khóa học đăng ký:</span>
+                        <span class="fw-bold text-dark" id="modalClassName"></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Học phí:</span>
+                        <span class="fw-bold text-primary fs-5" id="modalClassTuition"></span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-open-enroll').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('modalClassId').value = this.dataset.classId;
+            document.getElementById('modalClassName').textContent = this.dataset.className;
+            document.getElementById('modalClassTuition').textContent = this.dataset.classTuition;
+        });
+    });
+</script>
+{% endblock %}

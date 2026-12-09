@@ -1,0 +1,9 @@
+{% extends 'layout/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <h2>{{ title }}</h2>
+    <p class="text-muted">Xin chào, {{ current_user.name }}. Trang này đang được xây dựng.</p>
+</div>
+{% endblock %}E

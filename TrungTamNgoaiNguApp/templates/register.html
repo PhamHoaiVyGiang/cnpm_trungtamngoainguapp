@@ -1,0 +1,84 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Trang đăng ký{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center py-5" style="background-color: #dceaff; min-height: 75vh;">
+    <div class="container" style="max-width: 720px;">
+
+        <h2 class="text-center fw-bold text-uppercase mb-5 text-dark">ĐĂNG KÝ HỌC VIÊN</h2>
+
+        <!-- Hiển thị thông báo lỗi chung nếu có -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <!-- Hàng 1: Họ tên & Số điện thoại -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <input type="text"
+                           class="form-control form-control-lg border-secondary rounded-2 {% if errors.get('full_name') %}is-invalid{% endif %}"
+                           name="full_name" placeholder="Họ tên" value="{{ form.get('full_name', '') }}">
+                    {% if errors.get('full_name') %}
+                        <div class="invalid-feedback">{{ errors['full_name'] }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <input type="text"
+                           class="form-control form-control-lg border-secondary rounded-2 {% if errors.get('phone') %}is-invalid{% endif %}"
+                           name="phone" placeholder="Số điện thoại" value="{{ form.get('phone', '') }}">
+                    {% if errors.get('phone') %}
+                        <div class="invalid-feedback">{{ errors['phone'] }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hàng 2: Email -->
+            <div class="mb-3">
+                <input type="email"
+                       class="form-control form-control-lg border-secondary rounded-2 {% if errors.get('email') %}is-invalid{% endif %}"
+                       name="email" placeholder="Email" value="{{ form.get('email', '') }}">
+                {% if errors.get('email') %}
+                    <div class="invalid-feedback">{{ errors['email'] }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Hàng 3: Mật khẩu & Nhập lại mật khẩu -->
+            <div class="row g-3 mb-5">
+                <div class="col-md-6">
+                    <input type="password"
+                           class="form-control form-control-lg border-secondary rounded-2 {% if errors.get('password') %}is-invalid{% endif %}"
+                           name="password" placeholder="Mật khẩu">
+                    {% if errors.get('password') %}
+                        <div class="invalid-feedback">{{ errors['password'] }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <input type="password"
+                           class="form-control form-control-lg border-secondary rounded-2 {% if errors.get('confirm') %}is-invalid{% endif %}"
+                           name="confirm" placeholder="Nhập lại mật khẩu">
+                    {% if errors.get('confirm') %}
+                        <div class="invalid-feedback">{{ errors['confirm'] }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Nút Tạo tài khoản -->
+            <div class="text-center">
+                <button type="submit" class="btn text-white fw-bold fs-5 px-5 py-2 rounded-pill"
+                        style="background-color: #2c5aa0; min-width: 240px;">
+                    Tạo tài khoản
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

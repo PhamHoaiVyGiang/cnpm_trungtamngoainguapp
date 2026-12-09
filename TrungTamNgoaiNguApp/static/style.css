@@ -60,3 +60,19 @@
     padding: 18px 0;
     margin: 0;
 }
+
+/* Cuộn mượt toàn trang khi bấm anchor #courses */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Hiệu ứng nổi lên khi rê chuột vào card khóa học */
+.course-hover-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+}
+
+.course-hover-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(30, 75, 143, 0.18) !important;
+}

@@ -1,16 +1,38 @@
-<nav class="navbar navbar-expand-sm navbar-dark" style="background-color: #2F5C9E;">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold fs-4" href="#">Trung tâm ngoại ngữ</a>
+<nav class="navbar navbar-expand-sm navbar-dark py-3" style="background-color: #2F5C9E;">
+    <div class="container-fluid px-4">
+
+        {% if current_user.is_authenticated %}
+            <span class="navbar-brand fw-bold fs-4 mb-0">
+                {% if current_user.role.name == 'STUDENT' %}
+                    Học viên: {{ current_user.name }}
+                {% elif current_user.role.name == 'TEACHER' %}
+                    Giáo viên: {{ current_user.name }}
+                {% else %}
+                    Quản trị viên: {{ current_user.name }}
+                {% endif %}
+            </span>
+        {% else %}
+            <a class="navbar-brand fw-bold fs-4" href="{{ url_for('index') }}">Trung tâm ngoại ngữ</a>
+        {% endif %}
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
 
+
         <div class="collapse navbar-collapse" id="mynavbar">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Khóa học</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Đăng nhập</a></li>
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light rounded-pill px-4 py-1 fw-semibold" href="{{ url_for('logout') }}">
+                            Đăng xuất
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#courses">Khóa học</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Đăng nhập</a></li>
+                {% endif %}
             </ul>
         </div>
     </div>
