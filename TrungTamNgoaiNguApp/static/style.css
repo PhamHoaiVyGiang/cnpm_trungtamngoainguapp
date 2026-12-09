@@ -76,3 +76,234 @@ html {
     transform: translateY(-8px);
     box-shadow: 0 12px 24px rgba(30, 75, 143, 0.18) !important;
 }
+/* ==================== CSS PAGE TEACHER (SCOPED) ==================== */
+body.teacher-page {
+    background-color: #dbeafe;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.teacher-page .top-bar,
+.teacher-page .bottom-bar {
+    background-color: #2b548f;
+    color: #ffffff;
+}
+
+.teacher-page .top-bar {
+    padding: 14px 32px;
+}
+
+.teacher-page .btn-logout {
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 6px 22px;
+    background: transparent;
+    transition: 0.2s;
+}
+
+.teacher-page .btn-logout:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+/* Thanh Tab Nhập điểm / Điểm danh */
+.teacher-page .teacher-tabs {
+    background-color: #cfe0fc;
+    border-bottom: none;
+    display: flex;
+}
+
+.teacher-page .teacher-tabs .nav-item {
+    flex: 1;
+}
+
+.teacher-page .teacher-tabs .nav-link {
+    width: 100%;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #0f172a;
+    border: none;
+    border-radius: 14px 14px 0 0;
+    padding: 14px;
+    background-color: transparent;
+}
+
+.teacher-page .teacher-tabs .nav-link.active {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.teacher-page .main-wrapper {
+    background-color: #dbeafe;
+    flex: 1;
+    padding: 20px 32px 32px;
+}
+
+/* Bộ lọc Lớp - Kỳ - Sĩ số */
+.teacher-page .filter-select {
+    border-radius: 8px;
+    border: 1px solid #94a3b8;
+    height: 42px;
+    font-weight: 500;
+}
+
+.teacher-page .badge-capacity {
+    background-color: #cfe0fc;
+    border: 1px solid #60a5fa;
+    color: #1e3a8a;
+    font-weight: 700;
+    border-radius: 8px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.teacher-page .content-card {
+    background-color: #ffffff;
+    border: 1px solid #60a5fa;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 18px;
+}
+
+.teacher-page .section-title {
+    color: #0f2952;
+    font-weight: 800;
+    font-size: 1.45rem;
+}
+
+/* Bảng điểm */
+.teacher-page .grade-table-header {
+    background-color: #cfe0fc;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-weight: 700;
+    color: #0f2952;
+}
+
+.teacher-page .grade-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    align-items: center;
+}
+
+.teacher-page .score-input {
+    width: 72px;
+    text-align: center;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    margin: 0 auto;
+}
+
+.teacher-page .score-input.is-invalid {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+.teacher-page .pill-status {
+    display: inline-block;
+    min-width: 98px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.teacher-page .pill-pass {
+    background-color: #bbf7d0;
+    color: #15803d;
+}
+
+.teacher-page .pill-fail {
+    background-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.teacher-page .pill-empty {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-weight: 500;
+}
+
+.teacher-page .btn-primary-custom {
+    background-color: #2b548f;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 10px 64px;
+    border: none;
+}
+
+.teacher-page .btn-primary-custom:hover {
+    background-color: #1e3f6e;
+    color: #ffffff;
+}
+
+/* Điểm danh */
+.teacher-page .att-stat-pill {
+    padding: 6px 26px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.teacher-page .btn-mark-all {
+    width: 100%;
+    border: 1px solid #60a5fa;
+    background-color: #ffffff;
+    color: #1e3a8a;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 9px;
+    margin: 16px 0;
+}
+
+.teacher-page .btn-mark-all:hover {
+    background-color: #eff6ff;
+}
+
+.teacher-page .student-att-row {
+    background-color: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.teacher-page .btn-att-choice {
+    min-width: 115px;
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border: 1px solid #94a3b8;
+    background-color: #ffffff;
+    color: #94a3b8;
+}
+
+.teacher-page .btn-att-choice.present.active {
+    background-color: #388e3c;
+    border-color: #388e3c;
+    color: #ffffff;
+}
+
+.teacher-page .btn-att-choice.absent.active {
+    background-color: #d32f2f;
+    border-color: #d32f2f;
+    color: #ffffff;
+}
+
+.teacher-page .bottom-bar {
+    padding: 14px 32px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}

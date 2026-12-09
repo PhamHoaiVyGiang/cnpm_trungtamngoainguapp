@@ -1,8 +1,8 @@
 import hashlib
 from sqlalchemy import or_
 from model import db, User, Setting, RoleEnum
-from datetime import datetime
-from model import db, User, Level, Term, ScoreColumn, Classroom, Setting, Enrollment, Score, Invoice, InvoiceStatus, RoleEnum
+from datetime import datetime,date
+from model import db, User, Level,Attendance, Term, ScoreColumn, Classroom, Setting, Enrollment, Score, Invoice, InvoiceStatus, RoleEnum
 
 def hash_password(password):
     return hashlib.md5(password.strip().encode("utf-8")).hexdigest()
@@ -53,7 +53,8 @@ def get_setting(name, default=None):
     s = Setting.query.filter_by(name=name).first()
     return s.value if s else default
 
-#hàm tìm và cập nhật mật khẩu
+
+# hàm tìm và cập nhật mật khẩu
 def get_user_by_email_and_phone(email, phone):
     return User.query.filter_by(
         email=email.strip().lower(),
@@ -65,6 +66,7 @@ def get_user_by_email_and_phone(email, phone):
 def update_password(user, new_password):
     user.password = hash_password(new_password)
     db.session.commit()
+
 
 def get_all_levels():
     return Level.query.filter_by(active=True).all()
@@ -168,7 +170,8 @@ def get_student_grades(student_id, term_id):
 
     return columns, results, pass_score
 
-#Hàm lấy số lượng học viên, giáo viên và sĩ số tối đa từ CSDL cho trang giới thiệu
+
+# Hàm lấy số lượng học viên, giáo viên và sĩ số tối đa từ CSDL cho trang giới thiệu
 def get_about_stats():
     student_count = User.query.filter_by(role=RoleEnum.STUDENT, active=True).count()
     teacher_count = User.query.filter_by(role=RoleEnum.TEACHER, active=True).count()
@@ -180,3 +183,117 @@ def get_about_stats():
         "max_students": max_students,
         "levels": levels
     }
+
+
+def get_max_class_size():
+    setting = Setting.query.first()
+    return getattr(setting, 'max_students', getattr(setting, 'si_so_toi_da', 25)) if setting else 25
+
+
+def get_classes_by_teacher(teacher_id):
+    return Classroom.query.filter_by(teacher_id=teacher_id, active=True).all()
+
+def get_all_terms():
+    return Term.query.filter_by(active=True).order_by(Term.id.desc()).all()
+
+
+def get_students_in_class(class_id):
+    rows = db.session.query(Enrollment, User)\
+        .join(User, Enrollment.student_id == User.id)\
+        .filter(Enrollment.class_id == class_id).all()
+    return [{'enrollment_id': e.id, 'student_id': u.id, 'name': u.name} for e, u in rows]
+
+
+def get_score_columns(term_id=None):
+    if term_id and hasattr(ScoreColumn, 'term_id'):
+        cols = ScoreColumn.query.filter_by(term_id=term_id).all()
+        if cols:
+            return cols
+    return ScoreColumn.query.all()
+
+
+def get_class_scores(class_id, term_id=None):
+    col_ids = [c.id for c in get_score_columns(term_id)]
+    enr_ids = [e.id for e in Enrollment.query.filter_by(class_id=class_id).all()]
+    if not col_ids or not enr_ids:
+        return {}
+    records = Score.query.filter(
+        Score.enrollment_id.in_(enr_ids),
+        Score.score_column_id.in_(col_ids)
+    ).all()
+    return {(r.enrollment_id, r.score_column_id): getattr(r, 'score', getattr(r, 'value', None)) for r in records}
+
+
+def save_class_scores(class_id, term_id, form_data):
+    students = get_students_in_class(class_id)
+    columns = get_score_columns(term_id)
+
+    for st in students:
+        enr_id = st['enrollment_id']
+        for col in columns:
+            raw = form_data.get(f'diem_{enr_id}_{col.id}', '').strip()
+            rec = Score.query.filter_by(enrollment_id=enr_id, score_column_id=col.id).first()
+
+            if raw == '':
+                if rec:
+                    db.session.delete(rec)
+            else:
+                val = float(raw)
+                if not (0 <= val <= 10):
+                    raise ValueError(f"Điểm của {st['name']} phải từ 0 đến 10!")
+                if rec:
+                    if hasattr(rec, 'score'):
+                        rec.score = val
+                    else:
+                        rec.value = val
+                else:
+                    kwargs = {'enrollment_id': enr_id, 'score_column_id': col.id}
+                    if hasattr(Score, 'score'):
+                        kwargs['score'] = val
+                    else:
+                        kwargs['value'] = val
+                    db.session.add(Score(**kwargs))
+
+    db.session.commit()
+
+
+def get_attendance_sessions(class_id):
+    enr_ids = [e.id for e in Enrollment.query.filter_by(class_id=class_id).all()]
+    date_col = getattr(Attendance, 'date', getattr(Attendance, 'session_date', None))
+    date_set = {date.today()}
+    if enr_ids and date_col is not None:
+        for (d,) in db.session.query(date_col).filter(Attendance.enrollment_id.in_(enr_ids)).distinct().all():
+            if d:
+                date_set.add(d.date() if hasattr(d, 'date') else d)
+    sessions = [{'ngay': d.isoformat(), 'nhan': f"Buổi {i} ({d.strftime('%d/%m/%Y')})"}
+                for i, d in enumerate(sorted(date_set), start=1)]
+    return list(reversed(sessions))
+
+
+def get_attendance_by_date(class_id, target_date):
+    enr_ids = [e.id for e in Enrollment.query.filter_by(class_id=class_id).all()]
+    if not enr_ids:
+        return {}
+    records = Attendance.query.filter(
+        Attendance.enrollment_id.in_(enr_ids),
+        Attendance.date == target_date
+    ).all()
+    return {r.enrollment_id: bool(r.present) for r in records}
+
+def save_class_attendance(class_id, target_date, form_data):
+    for st in get_students_in_class(class_id):
+        enr_id = st['enrollment_id']
+        is_present = form_data.get(f'att_{enr_id}', '1') == '1'
+        rec = Attendance.query.filter_by(
+            enrollment_id=enr_id,
+            date=target_date
+        ).first()
+        if rec:
+            rec.present = is_present
+        else:
+            db.session.add(Attendance(
+                enrollment_id=enr_id,
+                date=target_date,
+                present=is_present
+            ))
+    db.session.commit()

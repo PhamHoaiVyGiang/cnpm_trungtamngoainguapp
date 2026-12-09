@@ -1,0 +1,359 @@
+{%extends 'layout/base.html'%}
+
+{%block content%}
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Giáo Viên - Trung Tâm Ngoại Ngữ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="teacher-page">
+
+
+
+    <!-- TABS: Tab_Click -->
+    <ul class="nav nav-tabs teacher-tabs" id="teacherTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ 'active' if active_tab != 'attendance' else '' }}" id="grade-tab"
+                    data-bs-toggle="tab" data-bs-target="#grade-pane" type="button" role="tab">
+                Nhập điểm
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ 'active' if active_tab == 'attendance' else '' }}" id="attendance-tab"
+                    data-bs-toggle="tab" data-bs-target="#attendance-pane" type="button" role="tab">
+                Điểm danh
+            </button>
+        </li>
+    </ul>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+        <div id="clientAlertBox"></div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- BỘ LỌC CHUNG: Lop_Change & Ky_Change -->
+        <form method="GET" action="{{ url_for('teacher_home') }}" class="row g-3 align-items-center" id="filterForm">
+            <input type="hidden" name="tab" id="activeTabInput" value="{{ active_tab or 'grades' }}">
+            <div class="col-md-7">
+                <select name="lop_id" id="selectLop" class="form-select filter-select" onchange="Lop_Change()">
+                    {% for lop in ds_lop %}
+                        <option value="{{ lop.id }}" {{ 'selected' if selected_lop and lop.id == selected_lop.id else '' }}>
+                            {{ lop.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="ky_id" id="selectKy" class="form-select filter-select" onchange="Ky_Change()">
+                    {% for ky in ds_ky %}
+                        <option value="{{ ky.id }}" {{ 'selected' if selected_ky and ky.id == selected_ky.id else '' }}>
+                            {{ ky.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <div class="badge-capacity" id="oSiSo">
+                    {{ ds_hoc_vien|length }}/{{ max_si_so if max_si_so else 25 }}
+                </div>
+            </div>
+        </form>
+
+        <div class="tab-content" id="teacherTabContent">
+            <!-- ================= TAB 1: NHẬP ĐIỂM ================= -->
+            <div class="tab-pane fade {{ 'show active' if active_tab != 'attendance' else '' }}" id="grade-pane" role="tabpanel">
+                <div class="content-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h4 class="section-title mb-0">Bảng điểm lớp</h4>
+                        <!-- TimHocVien_Change -->
+                        <input type="text" id="timHocVienInput" class="form-control" style="max-width: 240px; border-radius: 8px;"
+                               placeholder="Tìm học viên..." oninput="TimHocVien_Change()">
+                    </div>
+
+                    <form method="POST" action="{{ url_for('save_grades') }}" id="formLuuDiem" onsubmit="return LuuDiem_Click(event)">
+                        <input type="hidden" name="lop_id" value="{{ selected_lop.id if selected_lop else '' }}">
+                        <input type="hidden" name="ky_id" value="{{ selected_ky.id if selected_ky else '' }}">
+
+                        <div class="row grade-table-header text-center mx-0">
+                            <div class="col-4 text-start">Học viên</div>
+                            {% for cot in ds_cot_diem %}
+                                <div class="col">{{ cot.name }}</div>
+                            {% endfor %}
+                            <div class="col-1">TB</div>
+                            <div class="col-2">Kết quả</div>
+                        </div>
+
+                        <div id="gradeRowsContainer">
+                            {% for hv in ds_hoc_vien %}
+                            <div class="row grade-row text-center mx-0 student-grade-row" data-name="{{ hv.name|lower }}">
+                                <div class="col-4 text-start fw-bold text-dark">{{ hv.name }}</div>
+                                {% for cot in ds_cot_diem %}
+                                    {% set val = bang_diem.get((hv.enrollment_id, cot.id)) %}
+                                    <div class="col">
+                                        <!-- Diem_Change -->
+                                        <input type="text"
+                                               name="diem_{{ hv.enrollment_id }}_{{ cot.id }}"
+                                               value="{{ val if val is not none else '' }}"
+                                               placeholder="--"
+                                               data-he-so="{{ cot.weight if cot.weight is defined and cot.weight is not none else 1 }}"
+                                               class="form-control score-input"
+                                               oninput="Diem_Change(this)">
+                                    </div>
+                                {% endfor %}
+                                <div class="col-1 fw-bold avg-cell">—</div>
+                                <div class="col-2 result-cell">
+                                    <span class="pill-status pill-empty">Chưa có</span>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="text-center text-muted py-4">Chưa có học viên đăng ký trong lớp này.</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary-custom">Lưu điểm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: ĐIỂM DANH ================= -->
+            <div class="tab-pane fade {{ 'show active' if active_tab == 'attendance' else '' }}" id="attendance-pane" role="tabpanel">
+                <div class="content-card">
+                    <form method="POST" action="{{ url_for('save_attendance') }}" id="formLuuDiemDanh">
+                        <input type="hidden" name="lop_id" value="{{ selected_lop.id if selected_lop else '' }}">
+                        <input type="hidden" name="ky_id" value="{{ selected_ky.id if selected_ky else '' }}">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h4 class="section-title mb-0" id="sessionHeading">
+                                Điểm danh {{ selected_buoi_label }}
+                            </h4>
+                            <!-- Buoi_Change -->
+                            <select name="ngay_diem_danh" id="selectBuoi" class="form-select" style="max-width: 220px; border-radius: 8px;"
+                                    onchange="Buoi_Change()">
+                                {% for b in ds_buoi %}
+                                    <option value="{{ b.ngay }}" {{ 'selected' if b.ngay == selected_ngay else '' }}>
+                                        {{ b.nhan }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-3 flex-wrap">
+                            <span class="att-stat-pill" style="background-color: #bbf7d0; color: #15803d;">
+                                Có mặt: <span id="countPresent">0</span>
+                            </span>
+                            <span class="att-stat-pill" style="background-color: #fca5a5; color: #991b1b;">
+                                Vắng: <span id="countAbsent">0</span>
+                            </span>
+                            <span class="att-stat-pill" style="background-color: #cfe0fc; color: #1e3a8a;">
+                                Tổng: <span id="countTotal">{{ ds_hoc_vien|length }}</span>
+                            </span>
+                        </div>
+
+                        <!-- TatCaCoMat_Click -->
+                        <button type="button" class="btn btn-mark-all" onclick="TatCaCoMat_Click()">
+                            Đánh dấu tất cả có mặt
+                        </button>
+
+                        {% for hv in ds_hoc_vien %}
+                            {% set co_mat = trang_thai_diem_danh.get(hv.enrollment_id, True) %}
+                            <div class="student-att-row" data-enr-id="{{ hv.enrollment_id }}">
+                                <span class="fw-bold text-dark">{{ hv.name }}</span>
+                                <input type="hidden" name="att_{{ hv.enrollment_id }}" id="att_input_{{ hv.enrollment_id }}"
+                                       value="{{ '1' if co_mat else '0' }}">
+                                <div class="d-flex gap-2">
+                                    <!-- TrangThai_Click -->
+                                    <button type="button"
+                                            class="btn btn-att-choice present {{ 'active' if co_mat else '' }}"
+                                            onclick="TrangThai_Click({{ hv.enrollment_id }}, true, this)">
+                                        Có mặt
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-att-choice absent {{ 'active' if not co_mat else '' }}"
+                                            onclick="TrangThai_Click({{ hv.enrollment_id }}, false, this)">
+                                        Vắng
+                                    </button>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted py-4">Chưa có học viên đăng ký trong lớp này.</div>
+                        {% endfor %}
+
+                        <!-- LuuDiemDanh_Click -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary-custom">Lưu điểm danh</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showClientError(message) {
+            document.getElementById('clientAlertBox').innerHTML = `
+                <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>`;
+        }
+
+        // 1. Tab_Click: Lưu trạng thái tab đang chọn
+        document.querySelectorAll('#teacherTab button').forEach(btn => {
+            btn.addEventListener('shown.bs.tab', event => {
+                const isAtt = event.target.id === 'attendance-tab';
+                document.getElementById('activeTabInput').value = isAtt ? 'attendance' : 'grades';
+            });
+        });
+
+        // 2. Lop_Change & Ky_Change
+        function Lop_Change() {
+            document.getElementById('filterForm').submit();
+        }
+        function Ky_Change() {
+            document.getElementById('filterForm').submit();
+        }
+
+        // 3. Buoi_Change
+        function Buoi_Change() {
+            const lopId = document.getElementById('selectLop').value;
+            const kyId = document.getElementById('selectKy').value;
+            const ngay = document.getElementById('selectBuoi').value;
+            window.location.href = `{{ url_for('teacher_home') }}?tab=attendance&lop_id=${lopId}&ky_id=${kyId}&ngay=${ngay}`;
+        }
+
+        // 4. TimHocVien_Change
+        function TimHocVien_Change() {
+            const kw = document.getElementById('timHocVienInput').value.toLowerCase().trim();
+            document.querySelectorAll('.student-grade-row').forEach(row => {
+                const name = row.getAttribute('data-name') || '';
+                row.style.display = name.includes(kw) ? '' : 'none';
+            });
+        }
+
+        // 5. Diem_Change: Kiểm tra số 0..10 & tự động tính lại TB, Kết quả
+        function validateScoreInput(input) {
+            const raw = input.value.trim();
+            if (raw === '') {
+                input.classList.remove('is-invalid');
+                return { valid: true, empty: true, value: null };
+            }
+            const num = Number(raw);
+            if (isNaN(num) || num < 0 || num > 10) {
+                input.classList.add('is-invalid');
+                return { valid: false, empty: false, value: null };
+            }
+            input.classList.remove('is-invalid');
+            return { valid: true, empty: false, value: num };
+        }
+
+        function Diem_Change(input) {
+            validateScoreInput(input);
+            recalculateRow(input.closest('.student-grade-row'));
+        }
+
+        function recalculateRow(row) {
+            const inputs = row.querySelectorAll('.score-input');
+            const avgCell = row.querySelector('.avg-cell');
+            const resultCell = row.querySelector('.result-cell');
+
+            let totalWeighted = 0;
+            let totalWeight = 0;
+            let incompleteOrInvalid = false;
+
+            inputs.forEach(inp => {
+                const res = validateScoreInput(inp);
+                const w = parseFloat(inp.getAttribute('data-he-so')) || 1;
+                if (!res.valid || res.empty) {
+                    incompleteOrInvalid = true;
+                } else {
+                    totalWeighted += res.value * w;
+                    totalWeight += w;
+                }
+            });
+
+            if (incompleteOrInvalid || totalWeight === 0) {
+                avgCell.textContent = '—';
+                avgCell.style.color = '#1e3a8a';
+                resultCell.innerHTML = '<span class="pill-status pill-empty">Chưa có</span>';
+                return;
+            }
+
+            const avg = totalWeighted / totalWeight;
+            avgCell.textContent = avg.toFixed(1);
+            if (avg >= 5.0) {
+                avgCell.style.color = '#1e3a8a';
+                resultCell.innerHTML = '<span class="pill-status pill-pass">Đạt</span>';
+            } else {
+                avgCell.style.color = '#dc2626';
+                resultCell.innerHTML = '<span class="pill-status pill-fail">Không đạt</span>';
+            }
+        }
+
+        // 6. LuuDiem_Click
+        function LuuDiem_Click(event) {
+            let hasError = false;
+            document.querySelectorAll('.score-input').forEach(inp => {
+                const res = validateScoreInput(inp);
+                if (!res.valid) hasError = true;
+            });
+            if (hasError) {
+                event.preventDefault();
+                showClientError('Điểm nhập vào phải là số từ 0 đến 10. Vui lòng kiểm tra các ô viền đỏ!');
+                return false;
+            }
+            return true;
+        }
+
+        // 7. TrangThai_Click & TatCaCoMat_Click
+        function TrangThai_Click(enrId, isPresent, btn) {
+            document.getElementById('att_input_' + enrId).value = isPresent ? '1' : '0';
+            const group = btn.parentElement;
+            group.querySelector('.present').classList.toggle('active', isPresent);
+            group.querySelector('.absent').classList.toggle('active', !isPresent);
+            updateAttendanceStats();
+        }
+
+        function TatCaCoMat_Click() {
+            document.querySelectorAll('.student-att-row').forEach(row => {
+                const enrId = row.getAttribute('data-enr-id');
+                const presentBtn = row.querySelector('.btn-att-choice.present');
+                TrangThai_Click(enrId, true, presentBtn);
+            });
+        }
+
+        function updateAttendanceStats() {
+            const total = document.querySelectorAll('.student-att-row').length;
+            const present = document.querySelectorAll('.btn-att-choice.present.active').length;
+            document.getElementById('countTotal').textContent = total;
+            document.getElementById('countPresent').textContent = present;
+            document.getElementById('countAbsent').textContent = total - present;
+        }
+
+        // NhapDiem_Load & DiemDanh_Load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.student-grade-row').forEach(recalculateRow);
+            updateAttendanceStats();
+        });
+    </script>
+</body>
+</html>
+{%endblock%}

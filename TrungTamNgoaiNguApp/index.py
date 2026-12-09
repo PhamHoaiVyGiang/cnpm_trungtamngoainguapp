@@ -1,12 +1,12 @@
 import re
-from datetime import timedelta
+from datetime import timedelta, datetime, date
 from functools import wraps
 from flask import render_template, request, redirect, url_for, flash, abort
 from flask_login import login_user, logout_user, current_user
 import dao
 from model import app, login_manager, init_db, RoleEnum
 
-init_db()                                   # tự tạo database, bảng và dữ liệu mẫu
+init_db()  # tự tạo database, bảng và dữ liệu mẫu
 login_manager.login_view = "login"
 
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
@@ -25,7 +25,9 @@ def role_required(*roles):
             if current_user.role not in roles:
                 abort(403)
             return f(*args, **kwargs)
+
         return wrapper
+
     return decorator
 
 
@@ -49,6 +51,8 @@ def index():
         {"name": "Communication", "price": "2.000.000đ", "image": "image/communication.jpg"},
     ]
     return render_template("index.html", courses=courses)
+
+
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -149,6 +153,7 @@ def forgot_password():
 
     return render_template("forgot_password.html", errors=errors, form=form)
 
+
 @app.route("/logout")
 def logout():
     logout_user()
@@ -212,7 +217,76 @@ def student_enroll():
 @app.route("/teacher")
 @role_required(RoleEnum.TEACHER)
 def teacher_home():
-    return render_template("placeholder.html", title="Trang giáo viên")
+    active_tab = request.args.get("tab", "grades")
+    ds_lop = dao.get_classes_by_teacher(current_user.id)
+    ds_ky = dao.get_all_terms()
+    max_si_so = int(dao.get_setting("max_students", 25))
+
+    lop_id = request.args.get("lop_id", type=int)
+    ky_id = request.args.get("ky_id", type=int)
+
+    selected_lop = next((l for l in ds_lop if l.id == lop_id), ds_lop[0] if ds_lop else None)
+    selected_ky = next((k for k in ds_ky if k.id == ky_id), ds_ky[0] if ds_ky else None)
+
+    ds_hoc_vien = dao.get_students_in_class(selected_lop.id) if selected_lop else []
+    ds_cot_diem = dao.get_score_columns(selected_ky.id if selected_ky else None)
+    bang_diem = dao.get_class_scores(selected_lop.id, selected_ky.id if selected_ky else None) if selected_lop else {}
+
+    ds_buoi = dao.get_attendance_sessions(selected_lop.id) if selected_lop else []
+    default_ngay = ds_buoi[0]["ngay"] if ds_buoi else date.today().isoformat()
+    selected_ngay_str = request.args.get("ngay") or default_ngay
+    selected_ngay = datetime.strptime(selected_ngay_str, "%Y-%m-%d").date()
+
+    buoi_obj = next((b for b in ds_buoi if b["ngay"] == selected_ngay_str), None)
+    selected_buoi_label = buoi_obj["nhan"].lower() if buoi_obj else selected_ngay.strftime("%d/%m/%Y")
+    trang_thai_diem_danh = dao.get_attendance_by_date(selected_lop.id, selected_ngay) if selected_lop else {}
+
+    return render_template(
+        "teacher.html",
+        active_tab=active_tab,
+        ds_lop=ds_lop,
+        ds_ky=ds_ky,
+        max_si_so=max_si_so,
+        selected_lop=selected_lop,
+        selected_ky=selected_ky,
+        ds_hoc_vien=ds_hoc_vien,
+        ds_cot_diem=ds_cot_diem,
+        bang_diem=bang_diem,
+        ds_buoi=ds_buoi,
+        selected_ngay=selected_ngay_str,
+        selected_buoi_label=selected_buoi_label,
+        trang_thai_diem_danh=trang_thai_diem_danh
+    )
+
+
+@app.route("/teacher/grades", methods=["POST"])
+@role_required(RoleEnum.TEACHER)
+def save_grades():
+    lop_id = request.form.get("lop_id", type=int)
+    ky_id = request.form.get("ky_id", type=int)
+    try:
+        dao.save_class_scores(lop_id, ky_id, request.form)
+        flash("Lưu điểm thành công", "success")
+    except ValueError as e:
+        flash(str(e), "danger")
+    except Exception:
+        flash("Lỗi hệ thống khi lưu điểm!", "danger")
+    return redirect(url_for("teacher_home", tab="grades", lop_id=lop_id, ky_id=ky_id))
+
+
+@app.route("/teacher/attendance", methods=["POST"])
+@role_required(RoleEnum.TEACHER)
+def save_attendance():
+    lop_id = request.form.get("lop_id", type=int)
+    ky_id = request.form.get("ky_id", type=int)
+    ngay_str = request.form.get("ngay_diem_danh") or date.today().isoformat()
+    ngay_dd = datetime.strptime(ngay_str, "%Y-%m-%d").date()
+    try:
+        dao.save_class_attendance(lop_id, ngay_dd, request.form)
+        flash("Lưu điểm danh thành công", "success")
+    except Exception:
+        flash("Lỗi hệ thống khi lưu điểm danh!", "danger")
+    return redirect(url_for("teacher_home", tab="attendance", lop_id=lop_id, ky_id=ky_id, ngay=ngay_str))
 
 
 @app.route("/admin")
@@ -224,6 +298,7 @@ def admin_home():
 @app.errorhandler(403)
 def forbidden(e):
     return "Bạn không có quyền truy cập trang này", 403
+
 
 @app.route("/about")
 def about():
