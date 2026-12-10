@@ -307,3 +307,28 @@ body.teacher-page {
     font-size: 0.92rem;
     font-weight: 600;
 }
+
+/* ================= STUDENT TABS ================= */
+#studentTab {
+    background-color: #93c5fd; /* Nền xanh dương rõ nét, tách biệt hẳn với nền dưới */
+    border-bottom: 2px solid #2563eb;
+}
+
+#studentTab .nav-link {
+    color: #1e3a8a;
+    border: none;
+    border-radius: 10px 10px 0 0;
+    margin: 0 4px;
+    transition: all 0.2s ease;
+}
+
+#studentTab .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.45);
+    color: #172554;
+}
+
+#studentTab .nav-link.active {
+    background-color: #ffffff !important;
+    color: #1d4ed8 !important;
+    box-shadow: 0 -3px 8px rgba(30, 58, 138, 0.15);
+}

@@ -4,22 +4,22 @@
 
 {% block content %}
 <div class="bg-primary-subtle pb-5" style="min-height: 80vh;">
-    <!-- Thanh 3 Tab chuẩn Bootstrap 5 -->
-    <ul class="nav nav-tabs nav-fill bg-white bg-opacity-50 border-0 mb-4" id="studentTab" role="tablist">
+
+    <ul class="nav nav-tabs nav-fill border-0 mb-4 pt-2 px-2" id="studentTab" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'courses' %}active bg-white{% endif %}"
+            <button class="nav-link fw-bold py-3 {% if active_tab == 'courses' %}active{% endif %}"
                     id="courses-tab" data-bs-toggle="tab" data-bs-target="#courses-pane" type="button" role="tab">
                 Khóa học
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'my-courses' %}active bg-white{% endif %}"
+            <button class="nav-link fw-bold py-3 {% if active_tab == 'my-courses' %}active{% endif %}"
                     id="my-courses-tab" data-bs-toggle="tab" data-bs-target="#my-courses-pane" type="button" role="tab">
                 Khóa của tôi
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link fw-bold py-3 border-0 rounded-top-3 text-dark {% if active_tab == 'grades' %}active bg-white{% endif %}"
+            <button class="nav-link fw-bold py-3 {% if active_tab == 'grades' %}active{% endif %}"
                     id="grades-tab" data-bs-toggle="tab" data-bs-target="#grades-pane" type="button" role="tab">
                 Điểm
             </button>
