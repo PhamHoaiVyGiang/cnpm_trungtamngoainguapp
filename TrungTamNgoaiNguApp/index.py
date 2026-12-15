@@ -1,10 +1,18 @@
 import re
 from datetime import timedelta, datetime, date
 from functools import wraps
-from flask import render_template, request, redirect, url_for, flash, abort
+from flask import render_template, request, redirect, url_for, flash, abort, Response  #Tran them Response
 from flask_login import login_user, logout_user, current_user
 import dao
-from model import app, login_manager, init_db, RoleEnum
+from model import app, login_manager, init_db, RoleEnum, db, User, Term, Classroom, Enrollment  #Tran them db, User, Term, Classroom, Enrollment
+
+# Tran
+import io
+import csv
+from flask_admin import Admin, AdminIndexView
+from flask_admin.contrib.sqla import ModelView
+from flask_admin.menu import MenuLink
+# Tran
 
 init_db()  # tự tạo database, bảng và dữ liệu mẫu
 login_manager.login_view = "login"
@@ -51,8 +59,6 @@ def index():
         {"name": "Communication", "price": "2.000.000đ", "image": "image/communication.jpg"},
     ]
     return render_template("index.html", courses=courses)
-
-
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -292,7 +298,7 @@ def save_attendance():
 @app.route("/admin")
 @role_required(RoleEnum.ADMIN)
 def admin_home():
-    return render_template("placeholder.html", title="Trang quản trị viên")
+    return render_template("admin.html", title="Trang quản trị viên") #doi ten placeholder thanh admin
 
 
 @app.errorhandler(403)
@@ -304,6 +310,171 @@ def forbidden(e):
 def about():
     stats = dao.get_about_stats()
     return render_template("about.html", stats=stats)
+
+
+
+
+
+    # Tran
+
+# =======================================TRANG QUẢN TRỊ VIÊN==============================================
+@role_required(RoleEnum.ADMIN)
+def admin_page():
+    active_tab = request.args.get("tab", "invoices")
+    if active_tab not in ("invoices", "stats", "rules", "register"):
+        active_tab = "invoices"
+
+    # --- Tab Hóa đơn---
+    students, student_courses = dao.admin_invoice_form_data()
+    invoices = dao.admin_get_invoices()
+
+    # --- Tab Thống kê---
+    years = dao.admin_years()
+    year = request.args.get("year", type=int) or years[0]
+    class_id = request.args.get("class_id", type=int)
+    stats = dao.admin_stats(year, class_id)
+
+    # --- Tab Quy định---
+    term, term_columns, col_has_scores, levels = dao.admin_rules_data()
+
+    return render_template(
+        "admin.html", active_tab=active_tab,
+        students=students, student_courses=student_courses, invoices=invoices,
+        selected_invoice_id=request.args.get("selected", type=int),
+        years=years, selected_year=year, selected_class_id=class_id, stats=stats,
+        all_classes=Classroom.query.filter_by(active=True).order_by(Classroom.id).all(),
+        term=term, term_columns=term_columns, col_has_scores=col_has_scores, levels=levels,
+        max_students=dao.admin_max_students(), pass_score=dao.admin_pass_score(),
+        biggest_class=dao.admin_biggest_class_size(),
+        all_students=User.query.filter_by(role=RoleEnum.STUDENT).order_by(User.name).all(),
+        recent_enrollments=dao.admin_recent_enrollments())
+
+
+app.view_functions["admin_home"] = admin_page
+
+
+# ---------- Tab Hóa đơn----------
+@app.route("/admin/invoice", methods=["POST"])
+@role_required(RoleEnum.ADMIN)
+def admin_save_invoice():
+    ok, msg, inv = dao.admin_save_invoice(request.form)
+    flash(msg, "success" if ok else "danger")
+    return redirect(url_for("admin_home", tab="invoices", selected=inv.id if inv else None))
+
+
+# ---------- Tab Quy định----------
+@app.route("/admin/rules", methods=["POST"])
+@role_required(RoleEnum.ADMIN)
+def admin_save_rules():
+    ok, messages = dao.admin_save_rules(request.form)
+    for m in messages:
+        flash(m, "success" if ok else "danger")
+    return redirect(url_for("admin_home", tab="rules"))
+
+
+# ---------- Tab Đăng ký hộ ----------
+@app.route("/admin/enroll", methods=["POST"])
+@role_required(RoleEnum.ADMIN)
+def admin_enroll_for_student():
+    ok, msg = dao.admin_register_for_student(
+        request.form.get("class_id", type=int), request.form.get("student_id", type=int),
+        request.form.get("name"), request.form.get("email"), request.form.get("phone"))
+    flash(msg, "success" if ok else "danger")
+    return redirect(url_for("admin_home", tab="register"))
+
+
+# ---------- Tab Thống kê ----------
+@app.route("/admin/export")
+@role_required(RoleEnum.ADMIN)
+def admin_export_stats():
+    year = request.args.get("year", type=int) or date.today().year
+    stats = dao.admin_stats(year, request.args.get("class_id", type=int))
+    rows = [["THỐNG KÊ NĂM %d" % year], [],
+            ["Học viên", stats["total_students"]],
+            ["Doanh thu tháng %d (triệu đồng)" % stats["month"], stats["month_revenue"].replace("tr", "")],
+            ["Tỷ lệ đạt chung (%)", stats["pass_rate"] if stats["pass_rate"] is not None else ""], [],
+            ["Khóa học", "Số học viên", "Tỷ lệ đạt (%)"]]
+    rows += [[c["name"], c["count"], c["rate"] if c["rate"] is not None else ""] for c in stats["classes"]]
+    rows += [[], ["Tháng", "Doanh thu (triệu đồng)"]] + [[m["label"], m["text"]] for m in stats["months"]]
+    try:                                       # có openpyxl -> xuất file Excel .xlsx
+        from openpyxl import Workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Thống kê"
+        for r in rows:
+            ws.append(r)
+        buf = io.BytesIO()
+        wb.save(buf)
+        return Response(buf.getvalue(),
+                        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": "attachment; filename=thong_ke_%d.xlsx" % year})
+    except ImportError:                        # chưa cài openpyxl -> xuất .csv (Excel mở được)
+        buf = io.StringIO()
+        csv.writer(buf).writerows(rows)
+        return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=thong_ke_%d.csv" % year})
+
+
+# =======================quản lý dữ liệu/kỳ học, lớp/khóa học, lượt đăng ký, người dùng=======================
+class AdminAccess:
+    """Chỉ cho tài khoản quản trị viên đã đăng nhập (đăng nhập ở trang /login có sẵn)."""
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == RoleEnum.ADMIN
+
+    def inaccessible_callback(self, name, **kwargs):
+        flash("Vui lòng đăng nhập bằng tài khoản quản trị viên.", "danger")
+        return redirect(url_for("login"))
+
+
+class AdministratorIndexView(AdminAccess, AdminIndexView):
+    pass
+
+
+class AdminModelView(AdminAccess, ModelView):
+    can_delete = False
+
+
+class AdminTermView(AdminModelView):
+    column_list = ("name", "start_date", "end_date", "is_current")
+    form_columns = ("name", "start_date", "end_date", "is_current")
+    column_labels = {"name": "Kỳ học", "start_date": "Bắt đầu", "end_date": "Kết thúc",
+                     "is_current": "Kỳ hiện tại"}
+
+
+class AdminClassroomView(AdminModelView):
+    column_list = ("name", "level", "teacher", "term", "active")
+    form_columns = ("name", "level", "teacher", "term", "image", "active")
+    column_labels = {"name": "Tên lớp/khóa", "level": "Cấp độ", "teacher": "Giáo viên",
+                     "term": "Kỳ học", "image": "Ảnh (vd image/beginer.jpg)", "active": "Đang mở"}
+    form_args = dict(teacher=dict(query_factory=lambda: User.query.filter_by(role=RoleEnum.TEACHER)))
+
+
+class AdminEnrollmentView(AdminModelView):                  # chỉ xem
+    column_list = ("student", "classroom", "registered_at")
+    column_labels = {"student": "Học viên", "classroom": "Lớp/khóa", "registered_at": "Ngày đăng ký"}
+    can_create = can_edit = False
+
+
+class AdminUserView(AdminModelView):                        # chỉ xem
+    column_list = ("name", "username", "email", "phone", "role", "active")
+    column_labels = {"name": "Họ tên", "username": "Tài khoản", "email": "Email",
+                     "phone": "SĐT", "role": "Vai trò", "active": "Hoạt động"}
+    can_create = can_edit = False
+
+
+administrator = Admin(app, name="Quản lý dữ liệu", url="/quan-tri",
+                      index_view=AdministratorIndexView(name="Trang chủ", url="/quan-tri"))
+administrator.add_view(AdminTermView(Term, db, name="Kỳ học", endpoint="admin_term"))
+administrator.add_view(AdminClassroomView(Classroom, db, name="Lớp / khóa học", endpoint="admin_class"))
+administrator.add_view(AdminEnrollmentView(Enrollment, db, name="Lượt đăng ký", endpoint="admin_enroll"))
+administrator.add_view(AdminUserView(User, db, name="Người dùng", endpoint="admin_user"))
+administrator.add_link(MenuLink(name="Về trang quản trị viên", url="/admin"))
+administrator.add_link(MenuLink(name="Đăng xuất", url="/logout"))
+
+# Tran
+
+
+
 
 
 if __name__ == "__main__":
