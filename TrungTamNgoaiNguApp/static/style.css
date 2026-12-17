@@ -657,30 +657,28 @@ body.teacher-page {
 
 
 
-/* Tran */
-/* ==================================PAGE ADMIN=================================== */
-/* nền trang */
-
+/* ================================== PAGE ADMIN =================================== */
 body.admin-page {
     background-color: #dbeafe;
     font-family: "Segoe UI", Arial, sans-serif;
     color: #0f2952;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-/* ---------- thanh TAB---------- */
-.admin-page .admin-tabs {                          
+/* ---------- Thanh TAB (3 tab giống thiết kế) ---------- */
+.admin-page .admin-tabs {
     display: flex;
     margin: 0;
     padding: 0;
     border-bottom: none;
     background-color: #cfe0fc;
 }
-
-.admin-page .admin-tabs .nav-item {                
+.admin-page .admin-tabs .nav-item {
     flex: 1;
 }
-
-.admin-page .admin-tabs .nav-link {                
+.admin-page .admin-tabs .nav-link {
     width: 100%;
     height: 48px;
     border: none;
@@ -688,116 +686,101 @@ body.admin-page {
     background-color: #cfe0fc;
     color: #0f2952;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
 }
-
-.admin-page .admin-tabs .nav-link.active {         
+.admin-page .admin-tabs .nav-link.active {
     background-color: #ffffff;
     color: #0f2952;
 }
-
-.admin-page .main-wrapper {                        /* khung nội dung */
+.admin-page .main-wrapper {
     padding: 20px 32px 32px;
-    min-height: 60vh;
+    flex: 1;
 }
-
-.admin-page .admin-alert {                         
+.admin-page .admin-alert {
     font-weight: 600;
     border-radius: 10px;
 }
 
-/* ---------- thẻ nội dung (khung viền xanh) ---------- */
-.admin-page .admin-card {                          
+/* ---------- Thẻ nội dung (khung trắng viền xanh) ---------- */
+.admin-page .admin-card {
     background-color: #ffffff;
     border: 1px solid #60a5fa;
     border-radius: 12px;
-    padding: 14px 20px 18px;
+    padding: 16px 22px 20px;
     margin-bottom: 18px;
 }
-
-.admin-page .admin-card-title {                    
+.admin-page .admin-card-title {
     color: #0f2952;
     font-weight: 800;
-    font-size: 1.15rem;
-    margin-bottom: 4px;
+    font-size: 1.2rem;
+    margin-bottom: 6px;
 }
-
-.admin-page .admin-card-subtitle {                 
+.admin-page .admin-card-subtitle {
     color: #0f2952;
     font-weight: 800;
     font-size: 1rem;
     margin: 12px 0;
 }
-
 .admin-page .admin-sub,
 .admin-page .admin-unit,
-.admin-page .admin-muted {                         /* chữ phụ */
+.admin-page .admin-muted {
     color: #64748b;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
 }
-
-.admin-page .admin-label {                         /* nhãn ô nhập */
+.admin-page .admin-label {
     color: #475569;
-    font-size: 0.75rem;
-    margin-bottom: 2px;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
 }
-
-.admin-page .admin-field {                         /*  ô nhập / ô chọn */
+.admin-page .admin-field {
     border: 1px solid #94a3b8;
     border-radius: 8px;
-    font-size: 0.8rem;
-    height: 34px;
-    padding: 4px 10px;
+    font-size: 0.85rem;
+    height: 36px;
+    padding: 4px 12px;
 }
-
-.admin-page .admin-note {                          /* ghi chú nhỏ */
+.admin-page .admin-note {
     color: #64748b;
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     margin-top: 14px;
 }
-
-.admin-page .admin-divider {                       
+.admin-page .admin-divider {
     border-top: 2px solid #cfe0fc;
     opacity: 1;
-    margin: 12px 0;
+    margin: 14px 0;
 }
 
-/* ---------- nút ---------- */
-.admin-page .admin-btn-primary {                   
+/* ---------- Nút bấm ---------- */
+.admin-page .admin-btn-primary {
     background-color: #2b548f;
     border: 1px solid #2b548f;
     color: #ffffff;
     font-weight: 700;
     border-radius: 8px;
 }
-
-.admin-page .admin-btn-primary:hover {             
+.admin-page .admin-btn-primary:hover {
     background-color: #1e3f6f;
     color: #ffffff;
 }
-
-.admin-page .admin-btn-outline {                   
+.admin-page .admin-btn-outline {
     background-color: #ffffff;
     border: 1px solid #94a3b8;
     color: #1e3a8a;
     font-weight: 700;
     border-radius: 8px;
 }
-
-.admin-page .admin-btn-block {                     
+.admin-page .admin-btn-block {
     width: 100%;
     height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-
-.admin-page .admin-btn-small {                     
-    padding: 6px 40px;
-    font-size: 0.8rem;
+.admin-page .admin-btn-small {
+    padding: 7px 48px;
+    font-size: 0.85rem;
 }
-
-.admin-page .admin-print-btn {                     /*  nút máy in tròn */
+.admin-page .admin-print-btn {
     width: 36px;
     height: 36px;
     border: none;
@@ -809,38 +792,42 @@ body.admin-page {
     justify-content: center;
 }
 
-/* ---------- tab Hóa đơn ---------- */
-.admin-page .admin-status-group {                  /*  2 nút trạng thái */
+/* ---------- Tab Hóa đơn ---------- */
+.admin-page .admin-status-group {
     display: flex;
-    gap: 4px;
-}
-
-.admin-page .admin-status-btn {                    
-    flex: 1;
-    height: 34px;
-    border: 1px solid #94a3b8;
+    gap: 0;
     border-radius: 8px;
+    overflow: hidden;
+}
+.admin-page .admin-status-btn {
+    flex: 1;
+    height: 36px;
+    border: 1px solid #94a3b8;
     background-color: #ffffff;
     color: #0f2952;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
-
-.admin-page .admin-status-btn.paid.active {        
+.admin-page .admin-status-btn.paid {
+    border-radius: 8px 0 0 8px;
+}
+.admin-page .admin-status-btn.unpaid {
+    border-radius: 0 8px 8px 0;
+    border-left: none;
+}
+.admin-page .admin-status-btn.paid.active {
     background-color: #3c8f3c;
     border-color: #3c8f3c;
     color: #ffffff;
     font-weight: 800;
 }
-
-.admin-page .admin-status-btn.unpaid.active {      
+.admin-page .admin-status-btn.unpaid.active {
     background-color: #c62828;
     border-color: #c62828;
     color: #ffffff;
     font-weight: 800;
 }
-
-.admin-page .admin-invoice-row {                   /* 1 dòng hóa đơn */
+.admin-page .admin-invoice-row {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -848,142 +835,108 @@ body.admin-page {
     border-bottom: 1px solid #cbd5e1;
     cursor: pointer;
 }
-
 .admin-page .admin-invoice-row:hover,
-.admin-page .admin-invoice-row.selected {          
+.admin-page .admin-invoice-row.selected {
     background-color: #eaf2ff;
 }
-
-.admin-page .admin-row-static {                    /*  dòng chỉ xem */
-    cursor: default;
-}
-
-.admin-page .admin-invoice-code {                  
-    width: 46px;
+.admin-page .admin-invoice-code {
+    width: 48px;
     color: #475569;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
-
-.admin-page .admin-invoice-info {                  
+.admin-page .admin-invoice-info {
     flex: 1;
 }
-
-.admin-page .admin-invoice-name {                  
+.admin-page .admin-invoice-name {
     color: #0f2952;
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
-
-.admin-page .admin-invoice-meta {                  
+.admin-page .admin-invoice-meta {
     color: #64748b;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
 }
-
-.admin-page .admin-invoice-right {                 
+.admin-page .admin-invoice-right {
     text-align: right;
 }
-
-.admin-page .admin-invoice-amount {                
+.admin-page .admin-invoice-amount {
     color: #1e3a8a;
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
-
-.admin-page .admin-badge {                         /* nhãn Đã nộp / Chưa nộp */
+.admin-page .admin-badge {
     display: inline-block;
-    padding: 1px 10px;
+    padding: 2px 12px;
     border-radius: 999px;
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 700;
 }
-
-.admin-page .admin-badge-paid {                    
+.admin-page .admin-badge-paid {
     background-color: #bbf7d0;
     color: #166534;
 }
-
-.admin-page .admin-badge-unpaid {                  
+.admin-page .admin-badge-unpaid {
     background-color: #fca5a5;
     color: #991b1b;
 }
 
-/* ---------- tab Thống kê ---------- */
-.admin-page .admin-stat {                          /* 3 ô tổng quan */
+/* ---------- Tab Thống kê ---------- */
+.admin-page .admin-stat {
     background-color: #ffffff;
     border: 1px solid #cfe0fc;
     border-radius: 10px;
     text-align: center;
-    padding: 8px 4px;
+    padding: 10px 4px;
+    margin-bottom: 14px;
 }
-
-.admin-page .admin-stat-num {                      
+.admin-page .admin-stat-num {
     color: #1e3a8a;
     font-weight: 800;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
 }
-
-.admin-page .admin-stat-num.green {                
+.admin-page .admin-stat-num.green {
     color: #059669;
 }
-
-.admin-page .admin-stat-label {                    
+.admin-page .admin-stat-label {
     color: #64748b;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
 }
-
-.admin-page .admin-bar-row {                       /* 1 thanh ngang */
+.admin-page .admin-bar-row {
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 12px 0;
 }
-
-.admin-page .admin-bar-label {                     
-    width: 72px;
+.admin-page .admin-bar-label {
+    width: 90px;
     color: #334155;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
 }
-
-.admin-page .admin-bar-track {                     
+.admin-page .admin-bar-track {
     flex: 1;
-    height: 10px;
+    height: 11px;
     border-radius: 999px;
     background-color: #cfe0fc;
     overflow: hidden;
 }
-
-.admin-page .admin-bar-fill {                      /* độ dài thanh do JS gán */
+.admin-page .admin-bar-fill {
     height: 100%;
     width: 0;
     border-radius: 999px;
     background-color: #1a4b9c;
 }
-
-.admin-page .admin-bar-fill.fill-green {           
-    background-color: #43a047;
-}
-
-.admin-page .admin-bar-fill.fill-blue {            
-    background-color: #1a4b9c;
-}
-
-.admin-page .admin-bar-fill.fill-orange {          
-    background-color: #fb8c00;
-}
-
-.admin-page .admin-bar-fill.fill-gray {            
-    background-color: #94a3b8;
-}
-
-.admin-page .admin-bar-value {                     
-    width: 40px;
+.admin-page .admin-bar-fill.fill-green { background-color: #43a047; }
+.admin-page .admin-bar-fill.fill-blue { background-color: #1a4b9c; }
+.admin-page .admin-bar-fill.fill-orange { background-color: #fb8c00; }
+.admin-page .admin-bar-fill.fill-gray { background-color: #94a3b8; }
+.admin-page .admin-bar-value {
+    width: 42px;
     text-align: right;
     color: #1e3a8a;
     font-weight: 800;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
-
-.admin-page .admin-col-chart {                     /* biểu đồ cột doanh thu */
+.admin-page .admin-col-chart {
     display: flex;
     align-items: stretch;
     gap: 14px;
@@ -991,60 +944,53 @@ body.admin-page {
     border-bottom: 1px solid #cbd5e1;
     padding-top: 6px;
 }
-
-.admin-page .admin-col {                           
+.admin-page .admin-col {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
 }
-
-.admin-page .admin-col-val {                       
+.admin-page .admin-col-val {
     color: #475569;
-    font-size: 0.65rem;
-    margin-bottom: 2px;
+    font-size: 0.7rem;
+    margin-bottom: 3px;
 }
-
-.admin-page .admin-col-bar {                       /* chiều cao cột do JS gán */
-    width: 70%;
+.admin-page .admin-col-bar {
+    width: 68%;
     max-width: 38px;
     height: 0;
     background-color: #1a4b9c;
-    border-radius: 3px 3px 0 0;
+    border-radius: 4px 4px 0 0;
 }
-
-.admin-page .admin-col-labels {                    /* nhãn T1, T2... */
+.admin-page .admin-col-labels {
     display: flex;
     gap: 14px;
     margin-top: 6px;
     text-align: center;
     color: #475569;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
-
-.admin-page .admin-col-labels div {                
+.admin-page .admin-col-labels div {
     flex: 1;
 }
 
-/* ---------- tab Quy định ---------- */
-.admin-page .admin-rule-row {                      
+/* ---------- Tab Quy định ---------- */
+.admin-page .admin-rule-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 10px 0;
-    font-size: 0.9rem;
+    margin: 12px 0;
+    font-size: 0.92rem;
 }
-
-.admin-page .admin-qty {                           /* ô [-] 25 [+] */
+.admin-page .admin-qty {
     display: flex;
     align-items: center;
     gap: 6px;
 }
-
-.admin-page .admin-qty-btn {                       
-    width: 26px;
-    height: 26px;
+.admin-page .admin-qty-btn {
+    width: 28px;
+    height: 28px;
     border: 1px solid #cfe0fc;
     border-radius: 6px;
     background-color: #eaf2ff;
@@ -1052,25 +998,22 @@ body.admin-page {
     font-weight: 800;
     line-height: 1;
 }
-
 .admin-page .admin-qty-input,
-.admin-page .admin-pass-input {                    
-    width: 54px;
-    height: 26px;
+.admin-page .admin-pass-input {
+    width: 56px;
+    height: 28px;
     border: 1px solid #cfe0fc;
     border-radius: 6px;
     text-align: center;
     color: #1e3a8a;
     font-weight: 800;
 }
-
 .admin-page .admin-qty-input.is-invalid,
-.admin-page .admin-pass-input.is-invalid {         /* ô nhập sai */
+.admin-page .admin-pass-input.is-invalid {
     border-color: #dc2626;
     background-color: #fee2e2;
 }
-
-.admin-page .admin-col-item {                      /* 1 dòng cột điểm */
+.admin-page .admin-col-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1080,86 +1023,71 @@ body.admin-page {
     margin-bottom: 8px;
     color: #0f2952;
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
 }
-
-.admin-page .admin-col-input {                     
+.admin-page .admin-col-input {
     flex: 1;
     border: 1px solid #94a3b8;
     border-radius: 6px;
     padding: 2px 8px;
     font-weight: 600;
 }
-
-.admin-page .admin-col-del {                       /*  nút x xóa cột */
+.admin-page .admin-col-del {
     border: none;
     background: none;
     color: #64748b;
     font-weight: 700;
     margin-left: 10px;
 }
-
-.admin-page .admin-add-col {                       /* nút + Thêm cột điểm */
+.admin-page .admin-add-col {
     display: block;
     margin: 14px auto 0;
-    padding: 6px 40px;
+    padding: 7px 48px;
     background-color: #ffffff;
     border: 1px dotted #1e3a8a;
     border-radius: 6px;
     color: #1e3a8a;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
-
-.admin-page .admin-level-row {                     /*  1 dòng học phí */
+.admin-page .admin-level-row {
     display: flex;
     align-items: center;
     gap: 14px;
     margin: 14px 0;
 }
-
-.admin-page .admin-level-pill {                    /*  nhãn cấp độ */
-    min-width: 96px;
-    padding: 3px 18px;
+.admin-page .admin-level-pill {
+    min-width: 110px;
+    padding: 4px 18px;
     border-radius: 999px;
     background-color: #1a4b9c;
     color: #ffffff;
     text-align: center;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
 }
-
-.admin-page .admin-tuition-input {                 
+.admin-page .admin-tuition-input {
     flex: 1;
-    height: 30px;
+    height: 32px;
     border: 1px solid #cfe0fc;
     border-radius: 6px;
-    padding: 2px 10px;
+    padding: 2px 12px;
     text-align: right;
     color: #1e3a8a;
     font-weight: 800;
 }
 
-.admin-page .admin-newstudent {                    /*  khung nhập học viên mới */
-    margin-top: 16px;
-    padding: 12px;
-    border: 1px dashed #94a3b8;
-    border-radius: 8px;
-}
-
-/* ---------- in hóa đơn ---------- */
-.admin-page .admin-print-area {                    /*  ẩn trên màn hình */
+/* ---------- In hóa đơn ---------- */
+.admin-page .admin-print-area {
     display: none;
 }
-
-@media print {                                     /* chỉ in khung hóa đơn */
+@media print {
     body.admin-printing nav,
     body.admin-printing footer,
     body.admin-printing .admin-tabs,
     body.admin-printing .main-wrapper {
         display: none !important;
     }
-
     body.admin-printing .admin-print-area {
         display: block !important;
         max-width: 560px;
@@ -1168,4 +1096,3 @@ body.admin-page {
         border: 1px solid #000000;
     }
 }
-/* Tran */

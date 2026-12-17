@@ -6,13 +6,9 @@ from flask_login import login_user, logout_user, current_user
 import dao
 from model import app, login_manager, init_db, RoleEnum, db, User, Term, Classroom, Enrollment  #Tran them db, User, Term, Classroom, Enrollment
 
-# Tran
 import io
 import csv
-from flask_admin import Admin, AdminIndexView
-from flask_admin.contrib.sqla import ModelView
-from flask_admin.menu import MenuLink
-# Tran
+
 
 init_db()  # tự tạo database, bảng và dữ liệu mẫu
 login_manager.login_view = "login"
@@ -312,11 +308,6 @@ def about():
     return render_template("about.html", stats=stats)
 
 
-
-
-
-    # Tran
-
 # =======================================TRANG QUẢN TRỊ VIÊN==============================================
 @role_required(RoleEnum.ADMIN)
 def admin_page():
@@ -346,10 +337,8 @@ def admin_page():
         term=term, term_columns=term_columns, col_has_scores=col_has_scores, levels=levels,
         max_students=dao.admin_max_students(), pass_score=dao.admin_pass_score(),
         biggest_class=dao.admin_biggest_class_size(),
-        all_students=User.query.filter_by(role=RoleEnum.STUDENT).order_by(User.name).all(),
-        recent_enrollments=dao.admin_recent_enrollments())
 
-
+    )
 app.view_functions["admin_home"] = admin_page
 
 
@@ -370,17 +359,6 @@ def admin_save_rules():
     for m in messages:
         flash(m, "success" if ok else "danger")
     return redirect(url_for("admin_home", tab="rules"))
-
-
-# ---------- Tab Đăng ký hộ ----------
-@app.route("/admin/enroll", methods=["POST"])
-@role_required(RoleEnum.ADMIN)
-def admin_enroll_for_student():
-    ok, msg = dao.admin_register_for_student(
-        request.form.get("class_id", type=int), request.form.get("student_id", type=int),
-        request.form.get("name"), request.form.get("email"), request.form.get("phone"))
-    flash(msg, "success" if ok else "danger")
-    return redirect(url_for("admin_home", tab="register"))
 
 
 # ---------- Tab Thống kê ----------
@@ -413,67 +391,6 @@ def admin_export_stats():
         csv.writer(buf).writerows(rows)
         return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=thong_ke_%d.csv" % year})
-
-
-# =======================quản lý dữ liệu/kỳ học, lớp/khóa học, lượt đăng ký, người dùng=======================
-class AdminAccess:
-    """Chỉ cho tài khoản quản trị viên đã đăng nhập (đăng nhập ở trang /login có sẵn)."""
-    def is_accessible(self):
-        return current_user.is_authenticated and current_user.role == RoleEnum.ADMIN
-
-    def inaccessible_callback(self, name, **kwargs):
-        flash("Vui lòng đăng nhập bằng tài khoản quản trị viên.", "danger")
-        return redirect(url_for("login"))
-
-
-class AdministratorIndexView(AdminAccess, AdminIndexView):
-    pass
-
-
-class AdminModelView(AdminAccess, ModelView):
-    can_delete = False
-
-
-class AdminTermView(AdminModelView):
-    column_list = ("name", "start_date", "end_date", "is_current")
-    form_columns = ("name", "start_date", "end_date", "is_current")
-    column_labels = {"name": "Kỳ học", "start_date": "Bắt đầu", "end_date": "Kết thúc",
-                     "is_current": "Kỳ hiện tại"}
-
-
-class AdminClassroomView(AdminModelView):
-    column_list = ("name", "level", "teacher", "term", "active")
-    form_columns = ("name", "level", "teacher", "term", "image", "active")
-    column_labels = {"name": "Tên lớp/khóa", "level": "Cấp độ", "teacher": "Giáo viên",
-                     "term": "Kỳ học", "image": "Ảnh (vd image/beginer.jpg)", "active": "Đang mở"}
-    form_args = dict(teacher=dict(query_factory=lambda: User.query.filter_by(role=RoleEnum.TEACHER)))
-
-
-class AdminEnrollmentView(AdminModelView):                  # chỉ xem
-    column_list = ("student", "classroom", "registered_at")
-    column_labels = {"student": "Học viên", "classroom": "Lớp/khóa", "registered_at": "Ngày đăng ký"}
-    can_create = can_edit = False
-
-
-class AdminUserView(AdminModelView):                        # chỉ xem
-    column_list = ("name", "username", "email", "phone", "role", "active")
-    column_labels = {"name": "Họ tên", "username": "Tài khoản", "email": "Email",
-                     "phone": "SĐT", "role": "Vai trò", "active": "Hoạt động"}
-    can_create = can_edit = False
-
-
-administrator = Admin(app, name="Quản lý dữ liệu", url="/quan-tri",
-                      index_view=AdministratorIndexView(name="Trang chủ", url="/quan-tri"))
-administrator.add_view(AdminTermView(Term, db, name="Kỳ học", endpoint="admin_term"))
-administrator.add_view(AdminClassroomView(Classroom, db, name="Lớp / khóa học", endpoint="admin_class"))
-administrator.add_view(AdminEnrollmentView(Enrollment, db, name="Lượt đăng ký", endpoint="admin_enroll"))
-administrator.add_view(AdminUserView(User, db, name="Người dùng", endpoint="admin_user"))
-administrator.add_link(MenuLink(name="Về trang quản trị viên", url="/admin"))
-administrator.add_link(MenuLink(name="Đăng xuất", url="/logout"))
-
-# Tran
-
-
 
 
 

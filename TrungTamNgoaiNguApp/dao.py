@@ -5,6 +5,11 @@ from datetime import datetime, date
 from model import db, User, Level, Attendance, Term, ScoreColumn, Classroom, Setting, Enrollment, Score, Invoice, \
     InvoiceStatus, RoleEnum
 
+from datetime import datetime, date
+from model import (db, User, RoleEnum, Level, Term, ScoreColumn, Classroom, Setting,
+                   Enrollment, Score, Invoice, InvoiceStatus)
+
+
 
 def hash_password(password):
     return hashlib.md5(password.strip().encode("utf-8")).hexdigest()
@@ -304,13 +309,6 @@ def save_class_attendance(class_id, target_date, form_data):
 
 
 # Tran
-
-from datetime import datetime, date
-from model import (db, User, RoleEnum, Level, Term, ScoreColumn, Classroom, Setting,
-                   Enrollment, Score, Invoice, InvoiceStatus)
-
-
-# ---------- tiện ích chung ----------
 def admin_to_float(s):
     try:
         return float(str(s).strip().replace(",", "."))
@@ -576,44 +574,4 @@ def admin_save_rules(form):
     except Exception:
         db.session.rollback()
         return False, ["Lỗi hệ thống khi lưu quy định, dữ liệu cũ được giữ nguyên."]
-
-
-# ======================================TAB ĐĂNG KÝ HỘ===============================================
-def admin_register_for_student(class_id, student_id=None, name="", email="", phone=""):
-    """Đăng ký hộ tại trung tâm; dùng lại add_user + enroll_student của bạn bạn.
-    Trả về (ok, thông_báo)."""
-    classroom = db.session.get(Classroom, int(class_id)) if class_id else None
-    if not classroom or not classroom.active:
-        return False, "Vui lòng chọn lớp học hợp lệ."
-    max_s = admin_max_students()
-    if len(classroom.enrollments) >= max_s:
-        goi_y = [c.name for c in Classroom.query.filter_by(level_id=classroom.level_id, active=True).all()
-                 if c.id != classroom.id and len(c.enrollments) < max_s]
-        msg = "Lớp %s đã đầy (%d/%d)." % (classroom.name, len(classroom.enrollments), max_s)
-        return False, msg + (" Gợi ý lớp khác còn chỗ: " + ", ".join(goi_y) + "." if goi_y else "")
-    if student_id:
-        student = get_user_by_id(student_id)
-        if not student:
-            return False, "Không tìm thấy học viên."
-    else:
-        name, email, phone = (name or "").strip(), (email or "").strip().lower(), (phone or "").strip()
-        if not name or not email:
-            return False, "Vui lòng chọn học viên có sẵn hoặc nhập họ tên và email của học viên mới."
-        if email_exists(email):
-            return False, "Email này đã được đăng ký."
-        if phone and phone_exists(phone):
-            return False, "Số điện thoại này đã được đăng ký."
-        try:
-            student = add_user(name=name, username=email, password="123456", phone=phone or None, email=email)
-        except Exception:
-            return False, "Lỗi cơ sở dữ liệu, chưa tạo được học viên."
-    ok, msg = enroll_student(student.id, classroom.id)
-    if ok:
-        msg = "Đăng ký hộ thành công cho %s vào lớp %s." % (student.name, classroom.name)
-    return ok, msg
-
-
-def admin_recent_enrollments(limit=6):
-    return Enrollment.query.order_by(Enrollment.registered_at.desc()).limit(limit).all()
-# Tran
 
