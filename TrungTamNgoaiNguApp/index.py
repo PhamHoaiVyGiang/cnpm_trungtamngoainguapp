@@ -5,13 +5,59 @@ from flask import render_template, request, redirect, url_for, flash, abort, Res
 from flask_login import login_user, logout_user, current_user
 import dao
 from model import app, login_manager, init_db, RoleEnum, db, User, Term, Classroom, Enrollment  #Tran them db, User, Term, Classroom, Enrollment
-
 import io
 import csv
+from flask_mail import Mail, Message
+import threading
 
 
 init_db()  # tự tạo database, bảng và dữ liệu mẫu
 login_manager.login_view = "login"
+
+# Cấu hình gửi email qua Gmail SMTP
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 465
+app.config["MAIL_USE_TLS"] = False
+app.config["MAIL_USE_SSL"] = True
+app.config["MAIL_USERNAME"] = "phantieuvan07112006@gmail.com"  # Thay bằng Gmail dùng để gửi
+app.config["MAIL_PASSWORD"] = "fzspoucivvarstsd"      # Mật khẩu ứng dụng 16 ký tự (App Password)
+app.config["MAIL_DEFAULT_SENDER"] = ("Trung tâm Ngoại ngữ", "phantieuvan07112006@gmail.com")
+
+mail = Mail(app)
+
+#Hàm thực thi gửi mail
+def _send_async_email(app_obj, msg):
+    with app_obj.app_context():
+        try:
+            mail.send(msg)
+        except Exception as e:
+            print("Lỗi gửi email:", e)
+
+#Hàm chuẩn bị nội dung và chuẩn bị gửi
+def send_enrollment_email(user, class_name, level_name, tuition):
+    if not user.email:
+        return
+
+    tuition_str = f"{tuition:,.0f}".replace(",", ".") + "đ"
+    subject = f"[Trung tâm Ngoại ngữ] Xác nhận đăng ký khóa học {class_name}"
+
+    body = f"""Xin chào {user.name},
+
+Bạn đã đăng ký thành công khóa học tại Trung tâm Ngoại ngữ. Dưới đây là thông tin đăng ký của bạn:
+
+- Khóa học: {class_name}
+- Cấp độ: {level_name}
+- Học phí: {tuition_str}
+- Trạng thái học phí: Chưa nộp
+
+Vui lòng đến trung tâm để hoàn tất thủ tục đóng học phí trước ngày khai giảng.
+
+Trân trọng,
+Trung tâm Ngoại ngữ
+Hotline: 1900 6868
+"""
+    msg = Message(subject=subject, recipients=[user.email], body=body)
+    threading.Thread(target=_send_async_email, args=(app, msg)).start()
 
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 PHONE_RE = re.compile(r"^0\d{9}$")
@@ -212,6 +258,16 @@ def student_home():
 def student_enroll():
     class_id = request.form.get("class_id")
     ok, msg = dao.enroll_student(current_user.id, class_id)
+    #Gọi hàm gửi email sau khi học viên bấm xác nhận đăng ký
+    if ok:
+        classroom = db.session.get(Classroom, int(class_id))
+        if classroom:
+            send_enrollment_email(
+                user=current_user,
+                class_name=classroom.name,
+                level_name=classroom.level.name,
+                tuition=classroom.level.tuition
+            )
     flash(msg, "success" if ok else "danger")
     return redirect(url_for("student_home", tab="my-courses" if ok else "courses"))
 
